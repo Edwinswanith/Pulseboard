@@ -1,0 +1,13 @@
+node_modules/
+.expo/
+dist/
+web-build/
+.next/
+backend/.next/
+.env
+backend/.env
+backend/.env.local
+backend/data.json
+/android/
+/ios/
+.playwright-mcp/

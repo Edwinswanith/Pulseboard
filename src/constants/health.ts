@@ -1,0 +1,2 @@
+export const FALLBACK_STEP_GOAL = 10000;
+export const STEP_GOAL = FALLBACK_STEP_GOAL;

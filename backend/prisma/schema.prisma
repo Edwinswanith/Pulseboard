@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("MONGODB_URI")
+}
+
+model User {
+  mongoId      String   @id @default(auto()) @map("_id") @db.ObjectId
+  id           String   @unique
+  name         String   @default("")
+  email        String   @unique
+  passwordHash String
+  dateOfBirth  String   @default("")
+  gender       String   @default("")
+  height       String   @default("")
+  weight       String   @default("")
+  onboardingComplete Boolean @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("users")
+}
+
+model HealthSummary {
+  mongoId         String   @id @default(auto()) @map("_id") @db.ObjectId
+  id              String   @unique
+  userId          String
+  date            String
+  heartRateLatest Int
+  heartRateMin    Int
+  heartRateMax    Int
+  heartRateAvg    Int
+  steps           Int
+  activeCalories  Int
+  distance        Float
+  source          String
+  syncedAt        DateTime
+
+  @@index([userId, date])
+  @@map("health_summaries")
+}
+
+model DeviceConnection {
+  mongoId          String   @id @default(auto()) @map("_id") @db.ObjectId
+  id               String   @unique
+  userId           String
+  platform         String
+  sourceName       String
+  permissionStatus String
+  lastSyncAt       DateTime?
+
+  @@unique([userId])
+  @@map("device_connections")
+}
