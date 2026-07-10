@@ -1,13 +1,16 @@
 {
   "expo": {
-    "name": "Health Activity Dashboard",
+    "name": "Pulseboard",
     "slug": "health-activity-dashboard",
     "version": "0.1.0",
     "runtimeVersion": "0.1.0",
     "orientation": "portrait",
-    "scheme": "healthdashboard",
+    "scheme": [
+      "healthdashboard",
+      "com.googleusercontent.apps.895210689446-bltvvib0v1h1pnimmbhh8g3qkgssqjim"
+    ],
     "userInterfaceStyle": "automatic",
-    "icon": "./assets/images/healthy-logo-transparent.png",
+    "icon": "./assets/images/pulseboard-icon.png",
     "splash": {
       "image": "./assets/images/healthy-logo-transparent.png",
       "resizeMode": "contain",
@@ -17,10 +20,10 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.cogniverse.healthactivitydashboard",
-      "buildNumber": "2",
+      "buildNumber": "7",
       "infoPlist": {
-        "NSHealthShareUsageDescription": "Health Activity Dashboard reads your heart rate, steps, active energy, distance, sleep, blood oxygen, and respiratory rate from Apple Health to show your wellness dashboard.",
-        "NSHealthUpdateUsageDescription": "Health Activity Dashboard saves selected wellness summaries to Apple Health only when you choose to sync them.",
+        "NSHealthShareUsageDescription": "Pulseboard reads your heart rate, steps, active energy, distance, sleep, blood oxygen, and respiratory rate from Apple Health to show your wellness dashboard.",
+        "NSHealthUpdateUsageDescription": "Pulseboard saves selected wellness summaries to Apple Health only when you choose to sync them.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -28,8 +31,8 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Health Activity Dashboard reads your heart rate, steps, active energy, distance, sleep, blood oxygen, and respiratory rate from Apple Health to show your wellness dashboard.",
-          "NSHealthUpdateUsageDescription": "Health Activity Dashboard saves selected wellness summaries to Apple Health only when you choose to sync them."
+          "NSHealthShareUsageDescription": "Pulseboard reads your heart rate, steps, active energy, distance, sleep, blood oxygen, and respiratory rate from Apple Health to show your wellness dashboard.",
+          "NSHealthUpdateUsageDescription": "Pulseboard saves selected wellness summaries to Apple Health only when you choose to sync them."
         }
       ]
     ],

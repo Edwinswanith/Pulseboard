@@ -1,6 +1,6 @@
 #  iOS HealthKit + Xcode Setup Guide
 
-This guide covers the steps to build and run the Health Activity Dashboard on a physical iPhone with real Apple Health / Apple Watch data.
+This guide covers the steps to build and run Pulseboard on a physical iPhone with real Apple Health / Apple Watch data.
 
 > **Important:** Xcode only runs on macOS. You cannot complete this workflow on Linux or Windows without a Mac (or a cloud Mac / EAS Build).
 

@@ -14,13 +14,16 @@
     "production": {
       "autoIncrement": true,
       "ios": {
+        "image": "latest",
         "simulator": false
       }
     }
   },
   "submit": {
     "production": {
-      "ios": {}
+      "ios": {
+        "ascAppId": "6789508514"
+      }
     }
   }
 }

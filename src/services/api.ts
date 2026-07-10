@@ -138,6 +138,13 @@ export async function apiLogin(email: string, password: string) {
   });
 }
 
+export async function apiGoogleLogin(idToken: string) {
+  return request<{ token: string; user: UserProfile }>("/api/auth/google", {
+    method: "POST",
+    body: JSON.stringify({ idToken })
+  });
+}
+
 export async function apiGetProfile(token?: string) {
   return request<UserProfile>("/api/user/profile", {
     headers: token ? { Authorization: `Bearer ${token}` } : {}
