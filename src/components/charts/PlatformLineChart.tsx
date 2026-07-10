@@ -93,7 +93,7 @@ function WebLineChart({
     const middle = Math.floor(coords.length / 2);
     picks.add(middle);
     return [...picks].sort((a, b) => a - b);
-  }, [coords.length]);
+  }, [coords]);
 
   return (
     <View style={{ width: chartWidth, height: chartHeight }}>

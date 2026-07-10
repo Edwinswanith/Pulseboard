@@ -12,6 +12,7 @@
     "backend": "next dev backend -p 3001",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext .ts,.tsx",
+    "test": "npm run typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",

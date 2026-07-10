@@ -3,34 +3,49 @@
     "name": "Health Activity Dashboard",
     "slug": "health-activity-dashboard",
     "version": "0.1.0",
+    "runtimeVersion": "0.1.0",
     "orientation": "portrait",
     "scheme": "healthdashboard",
     "userInterfaceStyle": "automatic",
+    "icon": "./assets/images/healthy-logo-transparent.png",
+    "splash": {
+      "image": "./assets/images/healthy-logo-transparent.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F7FFFD"
+    },
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.example.healthactivitydashboard",
+      "bundleIdentifier": "com.cogniverse.healthactivitydashboard",
+      "buildNumber": "2",
       "infoPlist": {
-        "NSHealthShareUsageDescription": "Health Activity Dashboard reads heart rate and activity data from Apple Health to show your dashboard.",
-        "NSHealthUpdateUsageDescription": "Health Activity Dashboard can sync your selected health summary with your dashboard account."
+        "NSHealthShareUsageDescription": "Health Activity Dashboard reads your heart rate, steps, active energy, distance, sleep, blood oxygen, and respiratory rate from Apple Health to show your wellness dashboard.",
+        "NSHealthUpdateUsageDescription": "Health Activity Dashboard saves selected wellness summaries to Apple Health only when you choose to sync them.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "plugins": [
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Health Activity Dashboard reads heart rate and activity data from Apple Health to show your dashboard.",
-          "NSHealthUpdateUsageDescription": "Health Activity Dashboard can sync your selected health summary with your dashboard account."
+          "NSHealthShareUsageDescription": "Health Activity Dashboard reads your heart rate, steps, active energy, distance, sleep, blood oxygen, and respiratory rate from Apple Health to show your wellness dashboard.",
+          "NSHealthUpdateUsageDescription": "Health Activity Dashboard saves selected wellness summaries to Apple Health only when you choose to sync them."
         }
       ]
     ],
     "android": {
-      "package": "com.example.healthactivitydashboard",
+      "package": "com.cogniverse.healthactivitydashboard",
       "permissions": ["android.permission.ACTIVITY_RECOGNITION"]
     },
     "web": {
       "bundler": "metro",
       "output": "single"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "462ae22b-c804-464f-92f3-d60750178df5"
+      }
+    },
+    "owner": "edwinswanith"
   }
 }
