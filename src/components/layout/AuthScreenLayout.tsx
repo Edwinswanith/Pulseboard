@@ -3,6 +3,7 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   StyleSheet,
   useWindowDimensions,
   View
@@ -24,7 +25,7 @@ export function AuthScreenLayout({ title, children, footer }: AuthScreenLayoutPr
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const compact = height < 760;
-  const landscapeHeight = compact ? 132 : 168;
+  const landscapeHeight = compact ? 96 : 132;
   const horizontalPadding = width < 420 ? 28 : 42;
 
   return (
@@ -40,42 +41,45 @@ export function AuthScreenLayout({ title, children, footer }: AuthScreenLayoutPr
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={Platform.OS === "ios" ? 8 : 0}
       >
-        <YStack
-          flex={1}
-          paddingHorizontal={horizontalPadding}
-          paddingTop={insets.top + (compact ? 16 : 24)}
-          paddingBottom={landscapeHeight + insets.bottom + 8}
-          width="100%"
-          maxWidth={520}
-          alignSelf="center"
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            styles.scrollContent,
+            {
+              paddingHorizontal: horizontalPadding,
+              paddingTop: insets.top + (compact ? 14 : 22),
+              paddingBottom: landscapeHeight + insets.bottom + 12
+            }
+          ]}
         >
-          <YStack alignItems="center" marginTop={compact ? "$2" : "$3"}>
-            <XStack alignItems="center" gap="$2">
-              <Image source={healthyLogo} style={[styles.logo, compact && styles.logoCompact]} />
-              <Text color="#111827" fontSize={compact ? 30 : 34} fontWeight="900">
-                Healthy
+          <YStack width="100%" maxWidth={520} alignSelf="center">
+            <YStack alignItems="center" marginTop={compact ? "$1" : "$3"}>
+              <XStack alignItems="center" gap="$2">
+                <Image source={healthyLogo} style={[styles.logo, compact && styles.logoCompact]} />
+                <Text color="#111827" fontSize={compact ? 30 : 34} fontWeight="900">
+                  Healthy
+                </Text>
+              </XStack>
+            </YStack>
+            <YStack minHeight={compact ? 96 : 136} alignItems="center" justifyContent="center">
+              <Text
+                color="#111827"
+                fontSize={compact ? 24 : 28}
+                fontWeight="900"
+                lineHeight={compact ? 30 : 34}
+                textAlign="center"
+                width="100%"
+              >
+                {title}
               </Text>
-            </XStack>
+            </YStack>
+            <YStack gap={compact ? "$2" : "$3"} width="100%">
+              {children}
+              {footer}
+            </YStack>
           </YStack>
-          <YStack flex={1} minHeight={compact ? 48 : 64} alignItems="center">
-            <YStack flex={3} width="100%" />
-            <Text
-              color="#111827"
-              fontSize={compact ? 24 : 28}
-              fontWeight="900"
-              lineHeight={compact ? 30 : 34}
-              textAlign="center"
-              width="100%"
-            >
-              {title}
-            </Text>
-            <YStack flex={1} width="100%" />
-          </YStack>
-          <YStack gap={compact ? "$2" : "$3"} marginBottom={compact ? 32 : 44} width="100%">
-            {children}
-            {footer}
-          </YStack>
-        </YStack>
+        </ScrollView>
       </KeyboardAvoidingView>
     </YStack>
   );
@@ -85,6 +89,10 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
     zIndex: 2
+  },
+  scrollContent: {
+    flexGrow: 1,
+    width: "100%"
   },
   logo: {
     width: 56,

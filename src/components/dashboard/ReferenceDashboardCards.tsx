@@ -9,7 +9,6 @@ import {
   Heart,
   MapPin,
   Moon,
-  RefreshCw,
   Watch,
   Wind,
   Zap
@@ -21,6 +20,8 @@ import { PrimaryButton } from "../buttons/PrimaryButton";
 import { HeaderIconButton } from "../buttons/HeaderIconButton";
 import { GlassCard } from "../cards/GlassCard";
 import { WellnessAssessment } from "../../services/wellnessScoring";
+
+import { DayActivityEntry } from "../../services/types";
 
 const avatar = require("../../../assets/images/alex-avatar.png");
 const heartHero = require("../../../assets/images/teal-heart-hero.png");
@@ -105,15 +106,7 @@ export function SyncStatusCard({
   );
 }
 
-export function HeartRateHeroCard({
-  bpm,
-  min,
-  max
-}: {
-  bpm?: number;
-  min?: number;
-  max?: number;
-}) {
+export function HeartRateHeroCard({ bpm, min, max }: { bpm?: number; min?: number; max?: number }) {
   return (
     <View style={styles.heroCard}>
       <LinearGradient
@@ -140,7 +133,15 @@ export function HeartRateHeroCard({
                   BPM
                 </Text>
               </XStack>
-              <XStack alignItems="center" gap="$2" backgroundColor="rgba(255,255,255,0.16)" paddingHorizontal="$2" paddingVertical={2} borderRadius="$full" alignSelf="flex-start">
+              <XStack
+                alignItems="center"
+                gap="$2"
+                backgroundColor="rgba(255,255,255,0.16)"
+                paddingHorizontal="$2"
+                paddingVertical={2}
+                borderRadius="$full"
+                alignSelf="flex-start"
+              >
                 <View style={styles.goodDot} />
                 <Text color="white" fontWeight="800" fontSize="$2">
                   Normal
@@ -289,14 +290,20 @@ export function WellnessInsightsCard({ insights }: { insights: string[] }) {
         Daily Insights
       </Text>
       <YStack gap="$2">
-        {insights.slice(0, 3).map((insight) => (
-          <XStack key={insight} gap="$2" alignItems="flex-start">
-            <View style={styles.insightDot} />
-            <Text color="$colorMuted" fontSize="$3" lineHeight={20} flex={1}>
-              {insight}
-            </Text>
-          </XStack>
-        ))}
+        {insights.length === 0 ? (
+          <Text color="$colorMuted" fontSize="$3" lineHeight={20}>
+            No insights yet.
+          </Text>
+        ) : (
+          insights.slice(0, 3).map((insight) => (
+            <XStack key={insight} gap="$2" alignItems="flex-start">
+              <View style={styles.insightDot} />
+              <Text color="$colorMuted" fontSize="$3" lineHeight={20} flex={1}>
+                {insight}
+              </Text>
+            </XStack>
+          ))
+        )}
       </YStack>
     </GlassCard>
   );
@@ -316,14 +323,22 @@ export function MetricProgressTile({
   label: string;
   value: string;
   unit?: string;
-  goal: string;
+  goal?: string;
   progress: number;
   color: string;
   width?: number;
 }) {
-  const Icon = icon === "steps" ? Footprints : icon === "calories" ? Flame : icon === "distance" ? MapPin : Zap;
+  const Icon =
+    icon === "steps"
+      ? Footprints
+      : icon === "calories"
+        ? Flame
+        : icon === "distance"
+          ? MapPin
+          : Zap;
   const soft = `${color}1f`;
-  const percent = Math.round(progress * 100);
+  const hasProgress = Number.isFinite(progress) && progress > 0;
+  const percent = hasProgress ? Math.round(progress * 100) : 0;
 
   return (
     <GlassCard width={width} flex={width ? undefined : 1} minWidth={0}>
@@ -346,15 +361,22 @@ export function MetricProgressTile({
             </Text>
           ) : null}
         </XStack>
-        <Text color="$colorMuted" fontSize="$2">
-          Goal {goal}
-        </Text>
+        {goal ? (
+          <Text color="$colorMuted" fontSize="$2">
+            Goal {goal}
+          </Text>
+        ) : null}
         <XStack alignItems="center" gap="$2">
           <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${Math.min(percent, 100)}%`, backgroundColor: color }]} />
+            <View
+              style={[
+                styles.progressFill,
+                { width: `${Math.min(percent, 100)}%`, backgroundColor: color }
+              ]}
+            />
           </View>
           <Text fontSize="$2" fontWeight="800" style={{ color }}>
-            {percent}%
+            {hasProgress ? `${percent}%` : "--"}
           </Text>
         </XStack>
       </YStack>
@@ -362,11 +384,7 @@ export function MetricProgressTile({
   );
 }
 
-export function ActivityOverviewCard({
-  data = []
-}: {
-  data?: { value: number; label: string }[];
-}) {
+export function ActivityOverviewCard({ data = [] }: { data?: { value: number; label: string }[] }) {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const chartWidth = Math.max(240, Math.min(width - 88, 320));
@@ -378,7 +396,14 @@ export function ActivityOverviewCard({
         <Text color="$color" fontSize="$4" fontWeight="800">
           Activity Overview
         </Text>
-        <XStack backgroundColor="$surface" borderColor="$borderColor" borderWidth={1} borderRadius="$full" paddingHorizontal="$2" paddingVertical="$1">
+        <XStack
+          backgroundColor="$surface"
+          borderColor="$borderColor"
+          borderWidth={1}
+          borderRadius="$full"
+          paddingHorizontal="$2"
+          paddingVertical="$1"
+        >
           <Text color="$colorMuted" fontWeight="700" fontSize="$2">
             7 Days
           </Text>
@@ -419,26 +444,32 @@ export function ActivityOverviewCard({
   );
 }
 
-export function ActivityRingsCard({ stepsProgress }: { stepsProgress: number }) {
+export function ActivityRingsCard({ values }: { values: number[] }) {
+  const hasActivity = values.some((value) => Number.isFinite(value) && value > 0);
+
   return (
     <GlassCard flex={1} minWidth={280}>
       <Text color="$color" fontSize="$4" fontWeight="800" marginBottom="$2">
         Activity Rings
       </Text>
-      <XStack alignItems="center" justifyContent="space-around" gap="$2" flexWrap="wrap">
-        <YStack gap="$2">
-          <SmallLegend color={accent} icon={<Footprints color={accent} size={17} />} />
-          <SmallLegend color={orange} icon={<Flame color={orange} size={17} />} />
-          <SmallLegend color={blue} icon={<MapPin color={blue} size={17} />} />
-          <SmallLegend color={purple} icon={<Zap color={purple} size={17} />} />
-        </YStack>
-        <RingChart values={[stepsProgress, 0.7, 0.78, 0.9]} />
-      </XStack>
+      {hasActivity ? (
+        <XStack alignItems="center" justifyContent="space-around" gap="$2" flexWrap="wrap">
+          <YStack gap="$2">
+            <SmallLegend color={accent} icon={<Footprints color={accent} size={17} />} />
+            <SmallLegend color={orange} icon={<Flame color={orange} size={17} />} />
+            <SmallLegend color={blue} icon={<MapPin color={blue} size={17} />} />
+            <SmallLegend color={purple} icon={<Zap color={purple} size={17} />} />
+          </YStack>
+          <RingChart values={values} />
+        </XStack>
+      ) : (
+        <Text color="$colorMuted" fontSize="$3" paddingVertical="$4" textAlign="center">
+          No activity data yet.
+        </Text>
+      )}
     </GlassCard>
   );
 }
-
-import { DayActivityEntry } from "../../services/types";
 
 export function RecentActivityCard({ activities = [] }: { activities?: DayActivityEntry[] }) {
   const colors = [accent, orange, blue, purple];
@@ -458,16 +489,24 @@ export function RecentActivityCard({ activities = [] }: { activities?: DayActivi
           No activities recorded yet.
         </Text>
       ) : (
-        activities.slice(0, 2).map((activity, index) => (
-          <RecentRow
-            key={activity.id}
-            color={colors[index % colors.length]}
-            icon={index % 2 === 0 ? <Footprints color="white" size={18} /> : <Zap color="white" size={18} />}
-            title={activity.title}
-            meta={`${activity.distanceKm ? `${activity.distanceKm} km · ` : ""}${activity.durationMin} min${activity.calories ? ` · ${activity.calories} kcal` : ""}`}
-            time={activity.time}
-          />
-        ))
+        activities
+          .slice(0, 2)
+          .map((activity, index) => (
+            <RecentRow
+              key={activity.id}
+              color={colors[index % colors.length]}
+              icon={
+                index % 2 === 0 ? (
+                  <Footprints color="white" size={18} />
+                ) : (
+                  <Zap color="white" size={18} />
+                )
+              }
+              title={activity.title}
+              meta={`${activity.distanceKm ? `${activity.distanceKm} km · ` : ""}${activity.durationMin} min${activity.calories ? ` · ${activity.calories} kcal` : ""}`}
+              time={activity.time}
+            />
+          ))
       )}
     </GlassCard>
   );

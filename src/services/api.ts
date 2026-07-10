@@ -1,8 +1,100 @@
+import { NativeModules, Platform } from "react-native";
 import { HealthSummary, HealthSyncPayload } from "./health/types";
 import { DayReport, DaySummary, UserProfile } from "./types";
 
-const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/$/, "");
-const REQUEST_TIMEOUT_MS = 8000;
+const REQUEST_TIMEOUT_MS = 15000;
+const LOCAL_BACKEND_URL = "http://127.0.0.1:3001";
+
+function isLocalExpoWebHost(hostname: string) {
+  return hostname === "localhost" || hostname === "127.0.0.1";
+}
+
+function resolveApiUrl(): string {
+  const configuredUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+  const nativeDevServerUrl = getNativeDevServerBackendUrl();
+
+  if (
+    __DEV__ &&
+    Platform.OS !== "web" &&
+    configuredUrl?.includes("devtunnels.ms") &&
+    nativeDevServerUrl
+  ) {
+    return nativeDevServerUrl;
+  }
+
+  if (Platform.OS === "web" && typeof window !== "undefined") {
+    if (isLocalExpoWebHost(window.location.hostname)) {
+      return LOCAL_BACKEND_URL;
+    }
+  }
+
+  return (configuredUrl ?? nativeDevServerUrl ?? LOCAL_BACKEND_URL).replace(/\/$/, "");
+}
+
+const API_URL = resolveApiUrl();
+
+function getNativeDevServerBackendUrl() {
+  if (!__DEV__ || Platform.OS === "web") return undefined;
+  const scriptURL = NativeModules.SourceCode?.scriptURL;
+  if (typeof scriptURL !== "string") return undefined;
+
+  try {
+    const url = new URL(scriptURL);
+    if (!url.hostname) return undefined;
+    return `http://${url.hostname}:3001`;
+  } catch {
+    return undefined;
+  }
+}
+
+function parseErrorMessage(status: number, body: string) {
+  try {
+    const parsed = JSON.parse(body) as { error?: string; message?: string };
+    if (typeof parsed.error === "string" && parsed.error.trim()) return parsed.error;
+    if (typeof parsed.message === "string" && parsed.message.trim()) return parsed.message;
+  } catch {
+    // Response body is plain text, not JSON.
+  }
+  return body.trim() || `Request failed: ${status}`;
+}
+
+function buildHttpError(status: number, body: string): Error {
+  const detail = parseErrorMessage(status, body);
+  if (status === 401) {
+    return new Error(detail || "Invalid email or password.");
+  }
+  if (status >= 500) {
+    return new Error(detail || "Server error. Please try again later.");
+  }
+  return new Error(detail);
+}
+
+function buildNetworkError(error: unknown): Error {
+  if (error instanceof Error && error.name === "AbortError") {
+    return new Error(
+      `Request timed out after ${REQUEST_TIMEOUT_MS / 1000}s while calling ${API_URL}. Check that the backend is running and reachable.`
+    );
+  }
+
+  if (error instanceof TypeError) {
+    const tunnelUrl = process.env.EXPO_PUBLIC_API_URL ?? "";
+    const usesTunnel = tunnelUrl.includes("devtunnels.ms");
+    if (usesTunnel) {
+      return new Error(
+        `Cannot reach the API at ${API_URL}. Check your dev tunnel connection and confirm the backend is running.`
+      );
+    }
+    return new Error(
+      `Cannot reach the API at ${API_URL}. Make sure the backend is running on port 3001.`
+    );
+  }
+
+  if (error instanceof Error) {
+    return error;
+  }
+
+  return new Error("Request failed.");
+}
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const controller = new AbortController();
@@ -19,12 +111,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     });
     if (!response.ok) {
       const detail = await response.text();
-      throw new Error(detail || `Request failed: ${response.status}`);
+      throw buildHttpError(response.status, detail);
     }
     return response.json();
   } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") {
-      throw new Error(`Request timed out after ${REQUEST_TIMEOUT_MS / 1000}s`);
+    if (error instanceof Error && (error.name === "AbortError" || error instanceof TypeError)) {
+      throw buildNetworkError(error);
     }
     throw error;
   } finally {

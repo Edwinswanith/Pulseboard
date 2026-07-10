@@ -11,7 +11,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   await ensureIndexes();
   const { users } = await getCollections();
-  const normalizedEmail = String(email).toLowerCase();
+  const normalizedEmail = String(email).trim().toLowerCase();
   if (normalizedEmail === DEMO_USER_EMAIL) {
     return res.status(400).json({ error: "Use sign in for the demo account." });
   }

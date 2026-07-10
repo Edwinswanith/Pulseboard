@@ -8,7 +8,7 @@ export function useOnboardingForm(user?: UserProfile) {
     resolver: zodResolver(onboardingSchema),
     defaultValues: {
       name: user?.name ?? "",
-      dateOfBirth: user?.dateOfBirth ?? "1990-01-01",
+      dateOfBirth: user?.dateOfBirth ?? "",
       gender: user?.gender ?? "",
       height: user?.height ?? "",
       weight: user?.weight ?? ""

@@ -15,6 +15,15 @@
         "NSHealthUpdateUsageDescription": "Health Activity Dashboard can sync your selected health summary with your dashboard account."
       }
     },
+    "plugins": [
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Health Activity Dashboard reads heart rate and activity data from Apple Health to show your dashboard.",
+          "NSHealthUpdateUsageDescription": "Health Activity Dashboard can sync your selected health summary with your dashboard account."
+        }
+      ]
+    ],
     "android": {
       "package": "com.example.healthactivitydashboard",
       "permissions": ["android.permission.ACTIVITY_RECOGNITION"]

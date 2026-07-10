@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { RefreshControl, ScrollView, useWindowDimensions } from "react-native";
+import { RefreshControl, useWindowDimensions } from "react-native";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { CompositeNavigationProp, useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -76,12 +76,12 @@ export function HomeDashboard() {
       setStatus(deviceStatus);
       setHistory(history);
       setWeeklySteps(
-        [...history]
-          .reverse()
-          .map((day) => ({
-            value: day.steps,
-            label: new Date(`${day.date}T12:00:00`).toLocaleDateString(undefined, { weekday: "short" })
-          }))
+        [...history].reverse().map((day) => ({
+          value: day.steps,
+          label: new Date(`${day.date}T12:00:00`).toLocaleDateString(undefined, {
+            weekday: "short"
+          })
+        }))
       );
       setRecentActivities(todayReport?.activities ?? []);
     } catch {
@@ -101,18 +101,27 @@ export function HomeDashboard() {
     }
   });
 
-  if (loadError) {
-    return (
-      <YStack flex={1} backgroundColor="$background" padding="$5">
-        <ErrorState message="Couldn't load your health dashboard." onRetry={load} />
-      </YStack>
-    );
-  }
-
   const steps = summary?.steps ?? 0;
   const calories = summary?.activeCalories ?? 0;
   const distance = summary?.distance ?? 0;
-  const activeMinutes = recentActivities.reduce((total, activity) => total + activity.durationMin, 0);
+  const activeMinutes = recentActivities.reduce(
+    (total, activity) => total + activity.durationMin,
+    0
+  );
+  const hasHealthData = Boolean(
+    summary &&
+    [
+      summary.heartRateLatest,
+      summary.heartRateAvg,
+      summary.steps,
+      summary.activeCalories,
+      summary.distance,
+      summary.oxygenSaturation,
+      summary.sleepHours,
+      summary.respiratoryRate,
+      activeMinutes
+    ].some((value) => Number(value) > 0)
+  );
   const sevenDayHeartRateAvg = average(history.map((day) => day.heartRateAvg).filter(Boolean));
   const thirtyDayHeartRateAvg = sevenDayHeartRateAvg;
   const assessment = useMemo(
@@ -129,6 +138,14 @@ export function HomeDashboard() {
   const isDeviceConnected = Boolean(
     status && status.permissionStatus === "granted" && !status.demoMode
   );
+
+  if (loadError) {
+    return (
+      <YStack flex={1} backgroundColor="$background" padding="$5">
+        <ErrorState message="Couldn't load your health dashboard." onRetry={load} />
+      </YStack>
+    );
+  }
 
   return (
     <YStack flex={1} backgroundColor="$background">
@@ -181,24 +198,30 @@ export function HomeDashboard() {
             oxygenSaturation={summary?.oxygenSaturation}
             sleepHours={summary?.sleepHours}
             respiratoryRate={summary?.respiratoryRate}
-            scores={{
-              oxygen: assessment.scores.oxygen,
-              sleep: assessment.scores.sleep,
-              respiratory: assessment.scores.respiratory
-            }}
+            scores={
+              hasHealthData
+                ? {
+                    oxygen: assessment.scores.oxygen,
+                    sleep: assessment.scores.sleep,
+                    respiratory: assessment.scores.respiratory
+                  }
+                : undefined
+            }
           />
         </DashboardSection>
-        <DashboardSection tag="Wellness Score">
-          <WellnessScoreCard assessment={assessment} />
-        </DashboardSection>
+        {hasHealthData ? (
+          <DashboardSection tag="Wellness Score">
+            <WellnessScoreCard assessment={assessment} />
+          </DashboardSection>
+        ) : null}
         <DashboardSection tag="Daily Metrics">
           <XStack flexWrap="wrap" gap="$2" justifyContent="space-between">
             <MetricProgressTile
               icon="steps"
               label="Steps"
               value={steps ? steps.toLocaleString() : "--"}
-              goal={assessment.targets.steps.toLocaleString()}
-              progress={steps / assessment.targets.steps}
+              goal={hasHealthData ? assessment.targets.steps.toLocaleString() : undefined}
+              progress={hasHealthData ? steps / assessment.targets.steps : 0}
               color="#10c878"
               width={isWide ? undefined : metricTileWidth}
             />
@@ -207,8 +230,8 @@ export function HomeDashboard() {
               label="Calories"
               value={calories ? calories.toLocaleString() : "--"}
               unit="kcal"
-              goal={`${assessment.targets.calories} kcal`}
-              progress={calories / assessment.targets.calories}
+              goal={hasHealthData ? `${assessment.targets.calories} kcal` : undefined}
+              progress={hasHealthData ? calories / assessment.targets.calories : 0}
               color="#ff8a00"
               width={isWide ? undefined : metricTileWidth}
             />
@@ -217,8 +240,8 @@ export function HomeDashboard() {
               label="Distance"
               value={distance ? distance.toFixed(2) : "--"}
               unit="km"
-              goal={`${assessment.targets.distanceKm} km`}
-              progress={distance / assessment.targets.distanceKm}
+              goal={hasHealthData ? `${assessment.targets.distanceKm} km` : undefined}
+              progress={hasHealthData ? distance / assessment.targets.distanceKm : 0}
               color="#2f8df3"
               width={isWide ? undefined : metricTileWidth}
             />
@@ -227,8 +250,8 @@ export function HomeDashboard() {
               label="Active Time"
               value={activeMinutes ? `${activeMinutes}` : "--"}
               unit="min"
-              goal={`${assessment.targets.activeMinutes} min`}
-              progress={activeMinutes / assessment.targets.activeMinutes}
+              goal={hasHealthData ? `${assessment.targets.activeMinutes} min` : undefined}
+              progress={hasHealthData ? activeMinutes / assessment.targets.activeMinutes : 0}
               color="#8848f5"
               width={isWide ? undefined : metricTileWidth}
             />
@@ -237,11 +260,22 @@ export function HomeDashboard() {
         <DashboardSection tag="Weekly Overview">
           <XStack flexWrap="wrap" gap="$2" alignItems="stretch">
             <ActivityOverviewCard data={weeklySteps} />
-            <ActivityRingsCard stepsProgress={steps / assessment.targets.steps} />
+            <ActivityRingsCard
+              values={
+                hasHealthData
+                  ? [
+                      steps / assessment.targets.steps,
+                      calories / assessment.targets.calories,
+                      distance / assessment.targets.distanceKm,
+                      activeMinutes / assessment.targets.activeMinutes
+                    ]
+                  : [0, 0, 0, 0]
+              }
+            />
           </XStack>
         </DashboardSection>
         <DashboardSection tag="Insights">
-          <WellnessInsightsCard insights={assessment.insights} />
+          <WellnessInsightsCard insights={hasHealthData ? assessment.insights : []} />
         </DashboardSection>
         <DashboardSection tag="Recent">
           <RecentActivityCard activities={recentActivities} />

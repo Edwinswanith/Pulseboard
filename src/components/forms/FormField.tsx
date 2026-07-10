@@ -25,8 +25,8 @@ export function FormField<T extends FieldValues>({
       control={control}
       name={name}
       render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
-        <YStack gap="$1">
-          <Label fontSize="$3" fontWeight="700" color="$color">
+        <YStack gap={5}>
+          <Label fontSize="$2" lineHeight={16} fontWeight="800" color="$color" paddingVertical={0}>
             {label}
           </Label>
           <Input
@@ -41,8 +41,8 @@ export function FormField<T extends FieldValues>({
             backgroundColor="$surface"
             borderColor={error ? "$danger" : "$borderColor"}
             borderRadius="$4"
-            fontSize="$4"
-            minHeight={52}
+            fontSize="$3"
+            height={48}
             paddingHorizontal="$3"
             color="$color"
             placeholderTextColor="$colorMuted"

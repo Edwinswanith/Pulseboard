@@ -48,7 +48,9 @@ export function HeartRateHistoryScreen() {
     try {
       if (selectedRange === "today") {
         const report = await apiGetDayReport(todayIso(), token);
-        setPoints(report.heartRateSamples.map((sample) => ({ time: sample.time, bpm: sample.bpm })));
+        setPoints(
+          report.heartRateSamples.map((sample) => ({ time: sample.time, bpm: sample.bpm }))
+        );
         return;
       }
 
@@ -82,7 +84,10 @@ export function HeartRateHistoryScreen() {
           : "Heart rate · 90 days";
 
   const updatedAt = summary?.syncedAt
-    ? new Date(summary.syncedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+    ? new Date(summary.syncedAt).toLocaleTimeString(undefined, {
+        hour: "numeric",
+        minute: "2-digit"
+      })
     : "--";
 
   return (
@@ -119,7 +124,7 @@ export function HeartRateHistoryScreen() {
         ) : (
           <HeartRateTrendCard points={points} title={chartTitle} range={range} />
         )}
-        <HeartRateZonesCard />
+        <HeartRateZonesCard points={points ?? []} />
       </ScrollView>
 
       <BottomSheetWrapper ref={infoSheetRef} snapPoints={["45%"]}>

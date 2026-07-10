@@ -12,6 +12,9 @@ The JavaScript side is ready:
 
 - `IosHealthKitProvider` (`src/services/health/iosHealthKit.ts`) requests HealthKit permissions and reads heart rate, steps, calories, distance, SpO2, sleep, and workouts via `@kingstinct/react-native-healthkit`.
 - `app.json` already includes privacy strings for HealthKit.
+- `app.json` includes the `@kingstinct/react-native-healthkit` Expo config plugin.
+- `ios/HealthActivityDashboard/HealthActivityDashboard.entitlements` includes HealthKit and HealthKit background delivery.
+- `ios/Podfile.lock` includes `kingstinct-react-native-healthkit`, so the native module is linked into the workspace after `pod install`.
 - `expo-dev-client` is configured, so this requires a **custom dev build** — **Expo Go will not work**.
 
 ### Data flow (Apple Watch)
@@ -24,61 +27,23 @@ There is no watchOS app and no BLE pairing in V1. That is intentional.
 
 ---
 
-## Gaps to fix before opening Xcode
-
-These items must be done on a Mac **before** you open Xcode:
-
-
-| Item                                           | Status                                                |
-| ---------------------------------------------- | ----------------------------------------------------- |
-| `ios/` native project generated                | Not yet — run prebuild                                |
-| Expo config plugin for HealthKit in `app.json` | Add the plugin (see below)                            |
-| `react-native-nitro-modules` peer dependency   | Install (required by kingstinct v8)                   |
-| `@kingstinct/react-native-healthkit` installed | Listed as `optionalDependencies` — ensure it installs |
-
-
----
-
-## Step 0: Fix project config (on Mac, before Xcode)
+## Step 0: Install native dependencies (on Mac, before Xcode)
 
 Run in the project root:
 
 ```bash
 npm install
-npm install @kingstinct/react-native-healthkit react-native-nitro-modules
-```
-
-Add the Expo plugin to `app.json` (auto-adds HealthKit entitlement during prebuild):
-
-```json
-{
-  "expo": {
-    "plugins": [
-      [
-        "@kingstinct/react-native-healthkit",
-        {
-          "NSHealthShareUsageDescription": "Health Activity Dashboard reads heart rate and activity data from Apple Health to show your dashboard.",
-          "NSHealthUpdateUsageDescription": "Health Activity Dashboard can sync your selected health summary with your dashboard account."
-        }
-      ]
-    ]
-  }
-}
-```
-
-Generate the native iOS project:
-
-```bash
-npx expo prebuild --platform ios
-```
-
-Or let it happen automatically:
-
-```bash
 npm run ios
 ```
 
-This creates the `ios/` folder and runs `pod install`.
+If you only need to refresh Pods:
+
+```bash
+cd ios
+pod install
+```
+
+`npm run ios` uses the checked-in `ios/` project and runs the native app through the Expo dev-client workflow.
 
 ---
 
@@ -256,4 +221,3 @@ Rebuild or restart Metro after changing `.env`.
 - `src/services/health/iosHealthKitReads.ts` — HealthKit queries
 - `src/screens/ConnectDeviceScreen.tsx` — connect UI flow
 - `package.json` — `expo-dev-client`, optional HealthKit dependency
-

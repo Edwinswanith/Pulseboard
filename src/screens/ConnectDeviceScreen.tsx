@@ -36,7 +36,7 @@ export function ConnectDeviceScreen() {
       ? "Apple Watch"
       : Platform.OS === "android"
         ? "Health Connect Band"
-        : status?.sourceName ?? "Demo Mode";
+        : (status?.sourceName ?? "Demo Mode");
   const lastSync = summary?.syncedAt
     ? formatRelativeSync(summary.syncedAt)
     : status?.lastSyncAt
@@ -68,7 +68,30 @@ export function ConnectDeviceScreen() {
       const todaySummary = await healthProvider.getTodaySummary();
       setSummary(todaySummary);
     } catch (error) {
-      Alert.alert("Connection failed", error instanceof Error ? error.message : "Please try again.");
+      Alert.alert(
+        "Connection failed",
+        error instanceof Error ? error.message : "Please try again."
+      );
+    } finally {
+      setConnecting(false);
+    }
+  }
+
+  async function syncNow() {
+    if (!token) {
+      Alert.alert("Sign in required", "Please sign in before syncing health data.");
+      return;
+    }
+
+    setConnecting(true);
+    try {
+      const syncedSummary = await persistDeviceHealth(token);
+      if (syncedSummary) {
+        setSummary(syncedSummary);
+      }
+      setStatus(await healthProvider.getDeviceStatus());
+    } catch (error) {
+      Alert.alert("Sync failed", error instanceof Error ? error.message : "Please try again.");
     } finally {
       setConnecting(false);
     }
@@ -138,9 +161,35 @@ export function ConnectDeviceScreen() {
           </XStack>
           <YStack gap="$2" marginTop="$3">
             {connected ? (
-              <Text color="$colorMuted" fontSize="$2" textAlign="center" fontWeight="700">
-                Health data is stored automatically when you connect. Last sync {lastSync}.
-              </Text>
+              <>
+                <YStack
+                  backgroundColor="white"
+                  borderColor="#c7f8f3"
+                  borderWidth={1}
+                  borderRadius="$4"
+                  padding="$3"
+                  gap="$2"
+                >
+                  <Text color="$color" fontSize="$3" fontWeight="900">
+                    Last synced data
+                  </Text>
+                  <XStack flexWrap="wrap" gap="$2">
+                    <SyncMetric label="Heart" value={summary?.heartRateLatest} unit="bpm" />
+                    <SyncMetric label="Steps" value={summary?.steps} />
+                    <SyncMetric label="Calories" value={summary?.activeCalories} unit="kcal" />
+                    <SyncMetric label="Distance" value={summary?.distance} unit="km" />
+                    <SyncMetric label="Sleep" value={summary?.sleepHours} unit="h" />
+                    <SyncMetric label="SpO2" value={summary?.oxygenSaturation} unit="%" />
+                  </XStack>
+                  <Text color="$colorMuted" fontSize="$2" textAlign="center" fontWeight="700">
+                    Last sync {lastSync}. If these are blank, the simulator Health store has no
+                    samples for today.
+                  </Text>
+                </YStack>
+                <PrimaryButton onPress={syncNow} disabled={connecting}>
+                  {connecting ? "Syncing health data..." : "Sync now"}
+                </PrimaryButton>
+              </>
             ) : (
               <PrimaryButton onPress={connectDevice} disabled={connecting}>
                 {connecting
@@ -157,6 +206,31 @@ export function ConnectDeviceScreen() {
           </YStack>
         </YStack>
       </ScrollView>
+    </YStack>
+  );
+}
+
+function SyncMetric({ label, value, unit = "" }: { label: string; value?: number; unit?: string }) {
+  const display =
+    value === undefined || value === null || value === 0
+      ? "--"
+      : `${typeof value === "number" && value % 1 !== 0 ? value.toFixed(1) : value.toLocaleString()}${unit ? ` ${unit}` : ""}`;
+
+  return (
+    <YStack
+      width="31%"
+      minWidth={86}
+      backgroundColor="#f8fbfc"
+      borderRadius="$3"
+      padding="$2"
+      gap={2}
+    >
+      <Text color="$colorMuted" fontSize="$1" fontWeight="800">
+        {label}
+      </Text>
+      <Text color="$color" fontSize="$3" fontWeight="900" numberOfLines={1}>
+        {display}
+      </Text>
     </YStack>
   );
 }

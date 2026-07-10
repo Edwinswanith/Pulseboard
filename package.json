@@ -15,8 +15,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
+    "postinstall": "patch-package",
     "prisma:generate": "prisma generate --schema backend/prisma/schema.prisma",
-    "prisma:migrate": "prisma migrate dev --schema backend/prisma/schema.prisma"
+    "prisma:migrate": "prisma migrate dev --schema backend/prisma/schema.prisma",
+    "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
+    "test:e2e:ui": "PLAYWRIGHT_BROWSERS_PATH=0 playwright test --ui",
+    "playwright:install": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium"
   },
   "lint-staged": {
     "*.{ts,tsx}": "eslint --fix",
@@ -25,6 +29,7 @@
   "dependencies": {
     "@expo/metro-runtime": "~3.2.3",
     "@gorhom/bottom-sheet": "^4.6.4",
+    "@kingstinct/react-native-healthkit": "^8.5.0",
     "@hookform/resolvers": "^3.10.0",
     "@react-native-async-storage/async-storage": "1.23.1",
     "@react-native-picker/picker": "2.7.5",
@@ -52,6 +57,7 @@
     "react-native": "^0.74.5",
     "react-native-gesture-handler": "~2.16.1",
     "react-native-gifted-charts": "^1.4.77",
+    "react-native-health-connect": "^3.1.0",
     "react-native-reanimated": "~3.10.1",
     "react-native-safe-area-context": "4.10.5",
     "react-native-screens": "3.31.1",
@@ -62,6 +68,7 @@
     "zustand": "^4.5.4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.51.0",
     "@types/react": "~18.2.79",
     "babel-plugin-module-resolver": "^5.0.3",
     "eslint": "^8.57.1",
@@ -69,11 +76,8 @@
     "eslint-config-prettier": "^9.1.2",
     "husky": "^9.1.7",
     "lint-staged": "^15.5.2",
+    "patch-package": "^8.0.1",
     "prettier": "^3.9.4",
     "typescript": "~5.3.3"
-  },
-  "optionalDependencies": {
-    "@kingstinct/react-native-healthkit": "^8.5.0",
-    "react-native-health-connect": "^3.1.0"
   }
 }

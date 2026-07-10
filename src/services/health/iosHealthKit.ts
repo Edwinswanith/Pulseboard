@@ -16,21 +16,33 @@ export class IosHealthKitProvider extends DemoCapableProvider {
   async requestPermissions(): Promise<PermissionStatus> {
     try {
       this.nativeModule = require("@kingstinct/react-native-healthkit");
-      if (!this.nativeModule.isHealthDataAvailable?.()) {
+      const isAvailable = await this.nativeModule.isHealthDataAvailable?.();
+      if (!isAvailable) {
         this.permissionStatus = "unavailable";
         this.demoMode = true;
         return "unavailable";
       }
-      await this.nativeModule.requestAuthorization?.([
-        "HKQuantityTypeIdentifierHeartRate",
-        "HKQuantityTypeIdentifierStepCount",
-        "HKQuantityTypeIdentifierActiveEnergyBurned",
-        "HKQuantityTypeIdentifierDistanceWalkingRunning",
-        "HKQuantityTypeIdentifierOxygenSaturation",
-        "HKQuantityTypeIdentifierRespiratoryRate",
-        "HKCategoryTypeIdentifierSleepAnalysis",
-        "HKWorkoutTypeIdentifier"
+      const {
+        HKCategoryTypeIdentifier,
+        HKQuantityTypeIdentifier,
+        HKWorkoutTypeIdentifier,
+        requestAuthorization
+      } = this.nativeModule;
+      const didAuthorize = await requestAuthorization?.([
+        HKQuantityTypeIdentifier.heartRate,
+        HKQuantityTypeIdentifier.stepCount,
+        HKQuantityTypeIdentifier.activeEnergyBurned,
+        HKQuantityTypeIdentifier.distanceWalkingRunning,
+        HKQuantityTypeIdentifier.oxygenSaturation,
+        HKQuantityTypeIdentifier.respiratoryRate,
+        HKCategoryTypeIdentifier.sleepAnalysis,
+        HKWorkoutTypeIdentifier
       ]);
+      if (!didAuthorize) {
+        this.permissionStatus = "denied";
+        this.demoMode = true;
+        return "denied";
+      }
       this.permissionStatus = "granted";
       this.demoMode = false;
       return "granted";

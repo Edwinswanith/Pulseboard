@@ -21,11 +21,13 @@ const rangeOptions: { value: HeartRateRange; label: string }[] = [
   { value: "90d", label: "90 Days" }
 ];
 
-const zones = [
-  { name: "Light", range: "60-100 bpm", color: "#00afa5", duration: "1h 35m", percent: 62 },
-  { name: "Moderate", range: "101-140 bpm", color: "#ff8a00", duration: "45m", percent: 28 },
-  { name: "Intense", range: "141+ bpm", color: "#ef4444", duration: "12m", percent: 10 }
-];
+type HeartRateZone = {
+  name: string;
+  range: string;
+  color: string;
+  samples: number;
+  percent: number;
+};
 
 export function HeartRateHero({
   bpm,
@@ -53,7 +55,15 @@ export function HeartRateHero({
                 <Text color="white" fontSize="$8" fontWeight="900">
                   {bpm ? bpm : "--"} <Text fontSize="$4">bpm</Text>
                 </Text>
-                <XStack alignItems="center" gap="$2" backgroundColor="rgba(255,255,255,0.16)" paddingHorizontal="$2" paddingVertical="$1" borderRadius="$full" alignSelf="flex-start">
+                <XStack
+                  alignItems="center"
+                  gap="$2"
+                  backgroundColor="rgba(255,255,255,0.16)"
+                  paddingHorizontal="$2"
+                  paddingVertical="$1"
+                  borderRadius="$full"
+                  alignSelf="flex-start"
+                >
                   <View style={styles.statusDot} />
                   <Text color="white" fontSize="$2" fontWeight="800">
                     Normal
@@ -77,15 +87,7 @@ export function HeartRateHero({
   );
 }
 
-export function HeartRateStatsRow({
-  min,
-  avg,
-  max
-}: {
-  min?: number;
-  avg?: number;
-  max?: number;
-}) {
+export function HeartRateStatsRow({ min, avg, max }: { min?: number; avg?: number; max?: number }) {
   return (
     <GlassCard>
       <XStack justifyContent="space-around">
@@ -99,7 +101,10 @@ export function HeartRateStatsRow({
               {stat.label}
             </Text>
             <Text color={accent} fontSize="$5" fontWeight="900">
-              {stat.value ?? "--"} <Text fontSize="$2" color="$colorMuted">bpm</Text>
+              {stat.value ?? "--"}{" "}
+              <Text fontSize="$2" color="$colorMuted">
+                bpm
+              </Text>
             </Text>
           </YStack>
         ))}
@@ -140,7 +145,14 @@ export function HeartRateTrendCard({
         <Text color="$color" fontSize="$4" fontWeight="800">
           {title}
         </Text>
-        <XStack backgroundColor="$surface" borderColor="$borderColor" borderWidth={1} borderRadius="$full" paddingHorizontal="$2" paddingVertical="$1">
+        <XStack
+          backgroundColor="$surface"
+          borderColor="$borderColor"
+          borderWidth={1}
+          borderRadius="$full"
+          paddingHorizontal="$2"
+          paddingVertical="$1"
+        >
           <Text color="$colorMuted" fontSize="$2" fontWeight="700">
             BPM
           </Text>
@@ -192,7 +204,30 @@ export function HeartRateTrendCard({
   );
 }
 
-export function HeartRateZonesCard() {
+export function buildHeartRateZones(points: HeartRatePoint[]): HeartRateZone[] {
+  const zones = [
+    { name: "Light", range: "60-100 bpm", color: "#00afa5", samples: 0 },
+    { name: "Moderate", range: "101-140 bpm", color: "#ff8a00", samples: 0 },
+    { name: "Intense", range: "141+ bpm", color: "#ef4444", samples: 0 }
+  ];
+  const validPoints = points.filter((point) => point.bpm > 0);
+
+  for (const point of validPoints) {
+    if (point.bpm <= 100) zones[0].samples += 1;
+    else if (point.bpm <= 140) zones[1].samples += 1;
+    else zones[2].samples += 1;
+  }
+
+  return zones.map((zone) => ({
+    ...zone,
+    percent: validPoints.length ? Math.round((zone.samples / validPoints.length) * 100) : 0
+  }));
+}
+
+export function HeartRateZonesCard({ points = [] }: { points?: HeartRatePoint[] }) {
+  const zones = buildHeartRateZones(points);
+  const hasZoneData = zones.some((zone) => zone.samples > 0);
+
   return (
     <GlassCard>
       <XStack justifyContent="space-between" alignItems="center" marginBottom="$2">
@@ -203,36 +238,47 @@ export function HeartRateZonesCard() {
           Learn more
         </Text>
       </XStack>
-      <YStack gap="$3">
-        {zones.map((zone) => (
-          <YStack key={zone.name} gap="$1">
-            <XStack justifyContent="space-between" alignItems="center">
-              <XStack alignItems="center" gap="$2">
-                <View style={[styles.zoneDot, { backgroundColor: zone.color }]} />
-                <YStack>
-                  <Text color="$color" fontSize="$3" fontWeight="800">
-                    {zone.name}
+      {hasZoneData ? (
+        <YStack gap="$3">
+          {zones.map((zone) => (
+            <YStack key={zone.name} gap="$1">
+              <XStack justifyContent="space-between" alignItems="center">
+                <XStack alignItems="center" gap="$2">
+                  <View style={[styles.zoneDot, { backgroundColor: zone.color }]} />
+                  <YStack>
+                    <Text color="$color" fontSize="$3" fontWeight="800">
+                      {zone.name}
+                    </Text>
+                    <Text color="$colorMuted" fontSize="$1">
+                      {zone.range}
+                    </Text>
+                  </YStack>
+                </XStack>
+                <YStack alignItems="flex-end">
+                  <Text color="$color" fontSize="$2" fontWeight="800">
+                    {zone.samples} sample{zone.samples === 1 ? "" : "s"}
                   </Text>
                   <Text color="$colorMuted" fontSize="$1">
-                    {zone.range}
+                    {zone.percent}%
                   </Text>
                 </YStack>
               </XStack>
-              <YStack alignItems="flex-end">
-                <Text color="$color" fontSize="$2" fontWeight="800">
-                  {zone.duration}
-                </Text>
-                <Text color="$colorMuted" fontSize="$1">
-                  {zone.percent}%
-                </Text>
-              </YStack>
-            </XStack>
-            <View style={styles.zoneTrack}>
-              <View style={[styles.zoneFill, { width: `${zone.percent}%`, backgroundColor: zone.color }]} />
-            </View>
-          </YStack>
-        ))}
-      </YStack>
+              <View style={styles.zoneTrack}>
+                <View
+                  style={[
+                    styles.zoneFill,
+                    { width: `${zone.percent}%`, backgroundColor: zone.color }
+                  ]}
+                />
+              </View>
+            </YStack>
+          ))}
+        </YStack>
+      ) : (
+        <Text color="$colorMuted" fontSize="$3" paddingVertical="$3" textAlign="center">
+          No heart rate zone data yet.
+        </Text>
+      )}
     </GlassCard>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { ActivityIndicator } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { YStack } from "tamagui";
@@ -16,6 +16,14 @@ export function RootNavigator() {
     void hydrate();
   }, [hydrate]);
 
+  const navigationLinking = useMemo(
+    () => ({
+      ...linking,
+      enabled: phase === "ready" || phase === "onboarding"
+    }),
+    [phase]
+  );
+
   if (phase === "booting") {
     return (
       <YStack flex={1} alignItems="center" justifyContent="center" backgroundColor="$background">
@@ -25,7 +33,7 @@ export function RootNavigator() {
   }
 
   return (
-    <NavigationContainer linking={linking}>
+    <NavigationContainer key={phase} linking={navigationLinking}>
       {phase === "signedOut" ? (
         <AuthStack />
       ) : phase === "onboarding" ? (
