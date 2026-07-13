@@ -3,6 +3,7 @@ import { Alert, Pressable } from "react-native";
 import { Text, XStack, YStack } from "tamagui";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { WebLegalLinks } from "../components/auth/WebLegalLinks";
 import { PrimaryButton } from "../components/buttons/PrimaryButton";
 import { AuthTextField } from "../components/forms/AuthTextField";
 import { AuthScreenLayout } from "../components/layout/AuthScreenLayout";
@@ -56,6 +57,7 @@ export function RegisterScreen() {
               </Text>
             </Pressable>
           </XStack>
+          <WebLegalLinks />
         </>
       }
     >

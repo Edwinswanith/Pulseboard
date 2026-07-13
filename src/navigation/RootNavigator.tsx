@@ -19,7 +19,8 @@ export function RootNavigator() {
   const navigationLinking = useMemo(
     () => ({
       ...linking,
-      enabled: phase === "ready" || phase === "onboarding"
+      // Keep deep links on for signed-out web legal pages (/privacy, /content-rights).
+      enabled: phase !== "booting"
     }),
     [phase]
   );

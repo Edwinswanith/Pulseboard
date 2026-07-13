@@ -2,7 +2,13 @@ import { Platform } from "react-native";
 import { apiSyncHealth } from "@/services/api";
 import { buildDemoHealthSyncPayload } from "./demoHealthReport";
 import { emptyHealthSummary } from "./emptyHealth";
-import { DeviceStatus, HealthProvider, HealthSource, HealthSyncPayload, PermissionStatus } from "./types";
+import {
+  DeviceStatus,
+  HealthProvider,
+  HealthSource,
+  HealthSyncPayload,
+  PermissionStatus
+} from "./types";
 
 export class DemoCapableProvider implements HealthProvider {
   protected permissionStatus: PermissionStatus = "unknown";
@@ -63,7 +69,11 @@ export class DemoCapableProvider implements HealthProvider {
   async syncToBackend(token?: string) {
     const report = await this.collectTodayReport();
     if (token) {
-      await apiSyncHealth(report, token);
+      try {
+        await apiSyncHealth(report, token);
+      } catch {
+        // HealthKit/Health Connect data should still be usable locally if backend auth is unavailable.
+      }
     }
     const { heartRateSamples: _heartRateSamples, activities: _activities, ...summary } = report;
     return { ...summary, syncedAt: new Date().toISOString() };

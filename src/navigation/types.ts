@@ -4,6 +4,8 @@ export type AuthStackParamList = {
   Splash: undefined;
   Login: undefined;
   Register: undefined;
+  PrivacyPolicy: undefined;
+  ContentRights: undefined;
 };
 
 export type OnboardingStackParamList = {

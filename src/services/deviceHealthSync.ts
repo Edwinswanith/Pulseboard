@@ -11,6 +11,11 @@ export async function persistDeviceHealth(token?: string): Promise<HealthSummary
   }
 
   const report = await healthProvider.collectTodayReport();
-  await apiSyncHealth(report, token);
-  return loadTodaySummary(token);
+  try {
+    await apiSyncHealth(report, token);
+    return await loadTodaySummary(token);
+  } catch {
+    const { heartRateSamples: _heartRateSamples, activities: _activities, ...summary } = report;
+    return { ...summary, syncedAt: new Date().toISOString() };
+  }
 }

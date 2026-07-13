@@ -19,8 +19,9 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
+      "usesAppleSignIn": true,
       "bundleIdentifier": "com.cogniverse.healthactivitydashboard",
-      "buildNumber": "7",
+      "buildNumber": "10",
       "infoPlist": {
         "NSHealthShareUsageDescription": "Pulseboard reads your heart rate, steps, active energy, distance, sleep, blood oxygen, and respiratory rate from Apple Health to show your wellness dashboard.",
         "NSHealthUpdateUsageDescription": "Pulseboard saves selected wellness summaries to Apple Health only when you choose to sync them.",
@@ -28,6 +29,7 @@
       }
     },
     "plugins": [
+      "expo-apple-authentication",
       [
         "@kingstinct/react-native-healthkit",
         {

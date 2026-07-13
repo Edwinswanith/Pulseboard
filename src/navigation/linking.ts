@@ -10,6 +10,8 @@ export const linking: LinkingOptions<any> = {
       Splash: "splash",
       Login: "login",
       Register: "register",
+      PrivacyPolicy: "privacy",
+      ContentRights: "content-rights",
       Onboarding: "onboarding",
       Tabs: {
         screens: {

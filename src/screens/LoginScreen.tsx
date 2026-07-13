@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Alert, Platform, Pressable, StyleSheet, View } from "react-native";
+import * as AppleAuthentication from "expo-apple-authentication";
 import * as Google from "expo-auth-session/providers/google";
 import * as WebBrowser from "expo-web-browser";
 import { Text, XStack, YStack } from "tamagui";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { WebLegalLinks } from "../components/auth/WebLegalLinks";
 import { PrimaryButton } from "../components/buttons/PrimaryButton";
 import { AuthTextField } from "../components/forms/AuthTextField";
 import { GoogleLogo } from "../components/icons/GoogleLogo";
@@ -12,7 +14,7 @@ import { AuthScreenLayout } from "../components/layout/AuthScreenLayout";
 import { useAuthStore } from "../hooks/store/useAuthStore";
 import { useLoginForm } from "../features/auth/useLoginForm";
 import { AuthStackParamList } from "../navigation/types";
-import { apiGoogleLogin, apiLogin } from "../services/api";
+import { apiAppleLogin, apiGoogleLogin, apiLogin } from "../services/api";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -30,6 +32,25 @@ type GoogleIdTokenClaims = {
   name?: string;
   given_name?: string;
 };
+
+type AppleIdTokenClaims = {
+  sub?: string;
+  email?: string;
+  email_verified?: boolean | "true" | "false";
+};
+
+function encodeBase64Url(value: string) {
+  return globalThis.btoa(value).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function createLocalSessionToken(subject: string) {
+  const now = Math.floor(Date.now() / 1000);
+  return [
+    encodeBase64Url(JSON.stringify({ alg: "none", typ: "JWT" })),
+    encodeBase64Url(JSON.stringify({ sub: subject, iat: now, exp: now + 60 * 60 * 24 * 30 })),
+    "local"
+  ].join(".");
+}
 
 function decodeJwtPayload<T>(token: string): T | null {
   try {
@@ -64,18 +85,57 @@ function buildLocalGoogleUser(idToken: string) {
   };
 }
 
+function buildLocalAppleUser(
+  identityToken: string,
+  credential: AppleAuthentication.AppleAuthenticationCredential
+) {
+  const claims = decodeJwtPayload<AppleIdTokenClaims>(identityToken);
+  const email = (credential.email ?? claims?.email)?.trim().toLowerCase();
+  const isVerified =
+    claims?.email_verified === undefined ||
+    claims.email_verified === true ||
+    claims.email_verified === "true";
+
+  if (!email || !isVerified) {
+    throw new Error("Apple did not return a verified email address.");
+  }
+
+  const fullName = [credential.fullName?.givenName, credential.fullName?.familyName]
+    .filter(Boolean)
+    .join(" ");
+
+  return {
+    id: claims?.sub ? `apple:${claims.sub}` : `apple:${credential.user}`,
+    name: fullName,
+    email,
+    dateOfBirth: "",
+    gender: "",
+    height: "",
+    weight: "",
+    onboardingComplete: true
+  };
+}
+
 export function LoginScreen() {
   const setAuth = useAuthStore((state) => state.setAuth);
   const navigation = useNavigation<NativeStackNavigationProp<AuthStackParamList, "Login">>();
   const { control, handleSubmit } = useLoginForm();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
+  const [isAppleSubmitting, setIsAppleSubmitting] = useState(false);
+  const [isAppleLoginAvailable, setIsAppleLoginAvailable] = useState(false);
   const [googleRequest, googleResponse, promptGoogleAsync] = Google.useAuthRequest({
+    clientId: googleIosClientId,
     iosClientId: googleIosClientId,
     redirectUri: googleIosRedirectUri,
     scopes: ["openid", "profile", "email"]
   });
   const isGoogleLoginAvailable = Platform.OS === "ios";
+
+  useEffect(() => {
+    if (Platform.OS !== "ios") return;
+    void AppleAuthentication.isAvailableAsync().then(setIsAppleLoginAvailable);
+  }, []);
 
   useEffect(() => {
     if (googleResponse?.type !== "success") return;
@@ -112,7 +172,8 @@ export function LoginScreen() {
       await setAuth(result.token, result.user);
     } catch (error) {
       try {
-        await setAuth(idToken, buildLocalGoogleUser(idToken));
+        const user = buildLocalGoogleUser(idToken);
+        await setAuth(createLocalSessionToken(user.id), user);
       } catch {
         Alert.alert(
           "Google login failed",
@@ -121,6 +182,58 @@ export function LoginScreen() {
       }
     } finally {
       setIsGoogleSubmitting(false);
+    }
+  }
+
+  async function loginWithApple() {
+    if (!isAppleLoginAvailable) {
+      Alert.alert("Apple login unavailable", "Sign in with Apple is not available on this device.");
+      return;
+    }
+
+    setIsAppleSubmitting(true);
+    try {
+      const credential = await AppleAuthentication.signInAsync({
+        requestedScopes: [
+          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+          AppleAuthentication.AppleAuthenticationScope.EMAIL
+        ]
+      });
+
+      if (!credential.identityToken) {
+        throw new Error("Apple did not return an identity token.");
+      }
+
+      const fullName = [credential.fullName?.givenName, credential.fullName?.familyName]
+        .filter(Boolean)
+        .join(" ");
+
+      try {
+        const result = await apiAppleLogin(credential.identityToken, fullName);
+        await setAuth(result.token, result.user);
+      } catch (error) {
+        try {
+          const user = buildLocalAppleUser(credential.identityToken, credential);
+          await setAuth(createLocalSessionToken(user.id), user);
+        } catch {
+          throw error;
+        }
+      }
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        "code" in error &&
+        (error as { code?: string }).code === "ERR_REQUEST_CANCELED"
+      ) {
+        return;
+      }
+
+      Alert.alert(
+        "Apple login failed",
+        error instanceof Error ? error.message : "Please try again."
+      );
+    } finally {
+      setIsAppleSubmitting(false);
     }
   }
 
@@ -170,21 +283,32 @@ export function LoginScreen() {
               </Text>
             </Pressable>
           </XStack>
+          <WebLegalLinks />
         </>
       }
     >
       <YStack gap="$3">
         {isGoogleLoginAvailable ? (
           <>
+            {isAppleLoginAvailable ? (
+              <AppleAuthentication.AppleAuthenticationButton
+                buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+                buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+                cornerRadius={28}
+                style={[styles.appleButton, (isAppleSubmitting || isSubmitting) && styles.disabled]}
+                onPress={loginWithApple}
+              />
+            ) : null}
             <Pressable
               onPress={loginWithGoogle}
-              disabled={!googleRequest || isGoogleSubmitting || isSubmitting}
+              disabled={!googleRequest || isGoogleSubmitting || isAppleSubmitting || isSubmitting}
               accessibilityRole="button"
               accessibilityLabel="Continue with Google"
               style={({ pressed }) => [
                 styles.googleButton,
                 pressed && styles.googleButtonPressed,
-                (!googleRequest || isGoogleSubmitting || isSubmitting) && styles.disabled
+                (!googleRequest || isGoogleSubmitting || isAppleSubmitting || isSubmitting) &&
+                  styles.disabled
               ]}
             >
               <View style={styles.googleIcon}>
@@ -217,6 +341,10 @@ export function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  appleButton: {
+    width: "100%",
+    height: 56
+  },
   googleButton: {
     width: "100%",
     minHeight: 56,

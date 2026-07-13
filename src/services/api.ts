@@ -4,6 +4,7 @@ import { DayReport, DaySummary, UserProfile } from "./types";
 
 const REQUEST_TIMEOUT_MS = 15000;
 const LOCAL_BACKEND_URL = "http://127.0.0.1:3001";
+const PRODUCTION_BACKEND_URL = "https://pulseboard-api-895210689446.asia-south1.run.app";
 
 function isLocalExpoWebHost(hostname: string) {
   return hostname === "localhost" || hostname === "127.0.0.1";
@@ -26,6 +27,10 @@ function resolveApiUrl(): string {
     if (isLocalExpoWebHost(window.location.hostname)) {
       return LOCAL_BACKEND_URL;
     }
+  }
+
+  if (!__DEV__) {
+    return (configuredUrl || PRODUCTION_BACKEND_URL).replace(/\/$/, "");
   }
 
   return (configuredUrl ?? nativeDevServerUrl ?? LOCAL_BACKEND_URL).replace(/\/$/, "");
@@ -85,7 +90,7 @@ function buildNetworkError(error: unknown): Error {
       );
     }
     return new Error(
-      `Cannot reach the API at ${API_URL}. Make sure the backend is running on port 3001.`
+      `Cannot reach the API at ${API_URL}. Check that the backend is running and reachable.`
     );
   }
 
@@ -142,6 +147,13 @@ export async function apiGoogleLogin(idToken: string) {
   return request<{ token: string; user: UserProfile }>("/api/auth/google", {
     method: "POST",
     body: JSON.stringify({ idToken })
+  });
+}
+
+export async function apiAppleLogin(identityToken: string, fullName?: string) {
+  return request<{ token: string; user: UserProfile }>("/api/auth/apple", {
+    method: "POST",
+    body: JSON.stringify({ identityToken, fullName })
   });
 }
 
