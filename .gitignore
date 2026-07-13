@@ -29,11 +29,18 @@ build/
 *.apk
 *.aab
 *.ipa
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+Archive.zip
 
 # Environment and secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 backend/.env
 backend/.env.local
 
@@ -59,10 +66,14 @@ pnpm-debug.log*
 coverage/
 .nyc_output/
 test-results/
+playwright-report/
+playwright/.cache/
 
 # OS
 .DS_Store
+**/.DS_Store
 Thumbs.db
+Desktop.ini
 
 # IDE / editor
 .idea/
@@ -72,6 +83,8 @@ Thumbs.db
 *.swp
 *.swo
 *~
+*.xcuserstate
+xcuserdata/
 
 # Tooling
 .eslintcache
@@ -79,3 +92,8 @@ Thumbs.db
 .vercel
 .playwright-mcp/
 .cursor/
+.colima/
+*.pem
+*.cert
+*.keystore
+local.properties
