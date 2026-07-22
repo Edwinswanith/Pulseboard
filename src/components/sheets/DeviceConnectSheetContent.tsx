@@ -19,7 +19,7 @@ export function DeviceConnectSheetContent({
 }: DeviceConnectSheetContentProps) {
   const platformLabel =
     Platform.OS === "ios"
-      ? "Apple Watch"
+      ? "Apple Health"
       : Platform.OS === "android"
         ? "fitness band via Health Connect"
         : "health band";
@@ -33,18 +33,25 @@ export function DeviceConnectSheetContent({
         </Text>
       </XStack>
       <Text color="$colorMuted" fontSize="$3">
-        Pair your {platformLabel} to sync heart rate, oxygen saturation, steps, sleep,
-        respiratory rate, calories, and distance into this dashboard.
+        {Platform.OS === "ios"
+          ? "Connect Apple Health to sync Apple Watch and iPhone health data into this dashboard."
+          : `Pair your ${platformLabel} to sync heart rate, oxygen saturation, steps, sleep, respiratory rate, calories, and distance into this dashboard.`}
       </Text>
       <HealthStatusIndicator
         label={status?.sourceName ?? "No device connected"}
-        tone={status?.demoMode ? "warning" : status?.permissionStatus === "granted" ? "success" : "muted"}
+        tone={
+          status?.demoMode
+            ? "warning"
+            : status?.permissionStatus === "granted"
+              ? "success"
+              : "muted"
+        }
       />
       <PrimaryButton onPress={onConnect} disabled={connecting}>
         {connecting
           ? "Connecting..."
           : Platform.OS === "ios"
-            ? "Connect Apple Watch"
+            ? "Connect Apple Health"
             : Platform.OS === "android"
               ? "Connect band"
               : "Enable demo source"}

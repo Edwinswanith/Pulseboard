@@ -20,8 +20,12 @@
     "ios": {
       "supportsTablet": true,
       "usesAppleSignIn": true,
+      "icon": "./assets/images/pulseboard-icon.png",
       "bundleIdentifier": "com.cogniverse.healthactivitydashboard",
-      "buildNumber": "10",
+      "buildNumber": "12",
+      "entitlements": {
+        "com.apple.developer.applesignin": ["Default"]
+      },
       "infoPlist": {
         "NSHealthShareUsageDescription": "Pulseboard reads your heart rate, steps, active energy, distance, sleep, blood oxygen, and respiratory rate from Apple Health to show your wellness dashboard.",
         "NSHealthUpdateUsageDescription": "Pulseboard saves selected wellness summaries to Apple Health only when you choose to sync them.",

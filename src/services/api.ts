@@ -171,6 +171,13 @@ export async function apiUpdateProfile(profile: UserProfile, token?: string) {
   });
 }
 
+export async function apiDeleteAccount(token?: string) {
+  return request<{ deleted: true }>("/api/user/profile", {
+    method: "DELETE",
+    headers: token ? { Authorization: `Bearer ${token}` } : {}
+  });
+}
+
 export async function apiSyncHealth(summary: HealthSyncPayload, token?: string) {
   return request<HealthSummary>("/api/health/sync", {
     method: "POST",

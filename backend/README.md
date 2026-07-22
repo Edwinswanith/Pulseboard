@@ -12,6 +12,7 @@ The API routes live in `backend/pages/api` and match the MVP contract:
 - `POST /api/auth/login`
 - `GET /api/user/profile`
 - `PUT /api/user/profile`
+- `DELETE /api/user/profile`
 - `POST /api/health/sync`
 - `GET /api/health/today`
 - `GET /api/health/history?range=7d`

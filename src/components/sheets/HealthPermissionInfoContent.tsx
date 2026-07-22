@@ -18,7 +18,7 @@ export function HealthPermissionInfoContent() {
       </Text>
       <Text color="$colorMuted">
         {Platform.OS === "ios"
-          ? "Apple Watch data is read through Apple Health on your iPhone."
+          ? "Apple Watch and iPhone health data is read through Apple Health on your iPhone."
           : Platform.OS === "android"
             ? "Android data is read through Health Connect."
             : "Web shows synced health dashboard only — no device permissions are requested here."}

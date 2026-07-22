@@ -35,5 +35,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(200).json(publicUser(nextUser));
   }
 
+  if (req.method === "DELETE") {
+    const { users, healthSummaries, deviceConnections, dayReports } = await getCollections();
+    await Promise.all([
+      users.deleteOne({ id: user.id }),
+      healthSummaries.deleteMany({ userId: user.id }),
+      deviceConnections.deleteMany({ userId: user.id }),
+      dayReports.deleteMany({ userId: user.id })
+    ]);
+    return res.status(200).json({ deleted: true });
+  }
+
   return res.status(405).end();
 }

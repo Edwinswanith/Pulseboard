@@ -1,12 +1,5 @@
 import React from "react";
-import {
-  Alert,
-  Image,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View
-} from "react-native";
+import { Alert, Image, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Control, Controller, FieldValues, Path } from "react-hook-form";
 import {
@@ -14,6 +7,7 @@ import {
   ChevronDown,
   Flame,
   Footprints,
+  Trash2,
   LogOut,
   Mail,
   MapPin,
@@ -227,6 +221,35 @@ export function ProfileLogoutButton({
   );
 }
 
+export function ProfileDeleteAccountButton({
+  onPress,
+  compact,
+  disabled
+}: {
+  onPress: () => void;
+  compact?: boolean;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      style={[
+        styles.deleteButton,
+        compact && styles.logoutButtonCompact,
+        disabled && styles.disabledButton
+      ]}
+      accessibilityRole="button"
+      accessibilityLabel="Delete account"
+    >
+      <Trash2 color="#ffffff" size={18} />
+      <Text color="#ffffff" fontSize="$3" fontWeight="900">
+        Delete Account
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   heroWrap: {
     borderRadius: 22,
@@ -334,6 +357,21 @@ const styles = StyleSheet.create({
   },
   logoutButtonCompact: {
     paddingVertical: 10
+  },
+  deleteButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: "#dc2626",
+    borderRadius: 14,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: "#b91c1c",
+    flexShrink: 0
+  },
+  disabledButton: {
+    opacity: 0.55
   }
 });
 

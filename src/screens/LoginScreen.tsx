@@ -90,13 +90,15 @@ function buildLocalAppleUser(
   credential: AppleAuthentication.AppleAuthenticationCredential
 ) {
   const claims = decodeJwtPayload<AppleIdTokenClaims>(identityToken);
-  const email = (credential.email ?? claims?.email)?.trim().toLowerCase();
+  const appleSubject = claims?.sub ?? credential.user;
+  const returnedEmail = (credential.email ?? claims?.email)?.trim().toLowerCase();
+  const email = returnedEmail ?? `apple-${appleSubject}@appleid.pulseboard.local`;
   const isVerified =
     claims?.email_verified === undefined ||
     claims.email_verified === true ||
     claims.email_verified === "true";
 
-  if (!email || !isVerified) {
+  if (returnedEmail && !isVerified) {
     throw new Error("Apple did not return a verified email address.");
   }
 
@@ -105,8 +107,8 @@ function buildLocalAppleUser(
     .join(" ");
 
   return {
-    id: claims?.sub ? `apple:${claims.sub}` : `apple:${credential.user}`,
-    name: fullName,
+    id: `apple:${appleSubject}`,
+    name: fullName || "Apple User",
     email,
     dateOfBirth: "",
     gender: "",

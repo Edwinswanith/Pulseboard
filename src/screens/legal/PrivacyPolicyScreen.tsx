@@ -22,11 +22,11 @@ export function PrivacyPolicyScreen() {
         },
         {
           heading: "Storage and retention",
-          body: "Account and synced summaries are stored in our backend database. You can request deletion of your account data by contacting support. We keep data only as long as needed to provide the service or meet legal obligations."
+          body: "Account and synced summaries are stored in our backend database. You can delete your account from the Profile screen. When you delete your account, we remove your account profile and synced health summaries from the backend."
         },
         {
           heading: "Your choices",
-          body: "You can stop syncing health data, update profile fields, or delete your account. Revoking platform health permissions in your device settings will stop new reads from that source."
+          body: "You can stop syncing health data, update profile fields, or delete your account in the app. Revoking platform health permissions in your device settings will stop new reads from that source."
         },
         {
           heading: "Contact",

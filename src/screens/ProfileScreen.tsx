@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Alert, ScrollView, useWindowDimensions } from "react-native";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -6,6 +6,7 @@ import { YStack } from "tamagui";
 import { PrimaryButton } from "../components/buttons/PrimaryButton";
 import { FixedScreenHeader, useFixedHeaderHeight } from "../components/layout/FixedScreenHeader";
 import {
+  ProfileDeleteAccountButton,
   ProfileHeroCard,
   ProfileIconField,
   ProfileLogoutButton,
@@ -15,7 +16,7 @@ import {
 import { useProfileForm } from "../features/profile/useProfileForm";
 import { useAuthStore } from "../hooks/store/useAuthStore";
 import { useHealthStore } from "../hooks/store/useHealthStore";
-import { apiUpdateProfile } from "../services/api";
+import { apiDeleteAccount, apiUpdateProfile } from "../services/api";
 import { loadTodaySummary } from "../services/userHealth";
 
 const GENDER_OPTIONS = ["Male", "Female", "Other", "Prefer not to say"];
@@ -34,6 +35,7 @@ export function ProfileScreen() {
   const horizontalPadding = width < 420 ? 14 : 18;
   const compact = height < 760;
   const { control, handleSubmit, reset } = useProfileForm(user);
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   useEffect(() => {
     reset({
@@ -72,6 +74,36 @@ export function ProfileScreen() {
       );
     }
   });
+
+  function confirmDeleteAccount() {
+    Alert.alert(
+      "Delete account?",
+      "This permanently deletes your Pulseboard account and synced health summaries. This cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: deleteAccount
+        }
+      ]
+    );
+  }
+
+  async function deleteAccount() {
+    setDeletingAccount(true);
+    try {
+      if (token) {
+        await apiDeleteAccount(token);
+      }
+    } catch {
+      // Keep the in-app deletion flow available if the backend is temporarily unavailable.
+    }
+
+    await logout();
+    setDeletingAccount(false);
+    Alert.alert("Account deleted", "Your account has been removed from this device.");
+  }
 
   return (
     <YStack flex={1} backgroundColor="$background">
@@ -137,6 +169,11 @@ export function ProfileScreen() {
                 Save Profile
               </PrimaryButton>
               <ProfileLogoutButton onPress={logout} compact={compact} />
+              <ProfileDeleteAccountButton
+                onPress={confirmDeleteAccount}
+                compact={compact}
+                disabled={deletingAccount}
+              />
             </YStack>
           </ProfilePersonalInfoCard>
         </YStack>

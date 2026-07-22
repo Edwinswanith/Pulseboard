@@ -33,7 +33,7 @@ export function ConnectDeviceScreen() {
   const connected = Boolean(status?.permissionStatus === "granted" && !status?.demoMode);
   const deviceName =
     Platform.OS === "ios"
-      ? "Apple Watch"
+      ? "Apple Health"
       : Platform.OS === "android"
         ? "Health Connect Band"
         : (status?.sourceName ?? "Demo Mode");
@@ -101,7 +101,7 @@ export function ConnectDeviceScreen() {
     <YStack flex={1} backgroundColor="$background">
       <FixedScreenHeader
         title="Connect Device"
-        subtitle="Connect a health device or app"
+        subtitle={Platform.OS === "ios" ? "Connect Apple Health" : "Connect a health device or app"}
         onBack={() => navigation.goBack()}
       />
       <ScrollView
@@ -154,8 +154,10 @@ export function ConnectDeviceScreen() {
               </XStack>
               <Text color="$colorMuted" fontSize="$2">
                 {connected
-                  ? `Data synced on connect. Last sync ${lastSync}.`
-                  : `Grant access to sync your ${deviceName} data automatically when you connect.`}
+                  ? `Apple Health synced on connect. Last sync ${lastSync}.`
+                  : Platform.OS === "ios"
+                    ? "Grant Apple Health access to read Apple Watch and iPhone health data."
+                    : `Grant access to sync your ${deviceName} data automatically when you connect.`}
               </Text>
             </YStack>
           </XStack>
@@ -197,7 +199,7 @@ export function ConnectDeviceScreen() {
                     ? "Connecting..."
                     : "Syncing health data..."
                   : Platform.OS === "ios"
-                    ? "Connect Apple Watch"
+                    ? "Connect Apple Health"
                     : Platform.OS === "android"
                       ? "Connect band"
                       : "Enable demo source"}

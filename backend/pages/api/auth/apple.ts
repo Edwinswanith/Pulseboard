@@ -38,11 +38,15 @@ function verifyAppleIdentityToken(identityToken: string) {
     throw new Error("Apple login token has expired.");
   }
 
+  if (!tokenInfo.sub) {
+    throw new Error("Apple login token is missing an account identifier.");
+  }
+
   const isVerified =
     tokenInfo.email_verified === undefined ||
     tokenInfo.email_verified === true ||
     tokenInfo.email_verified === "true";
-  if (!tokenInfo.email || !isVerified) {
+  if (tokenInfo.email && !isVerified) {
     throw new Error("Apple account email is not verified.");
   }
 
@@ -60,19 +64,24 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   try {
     const tokenInfo = verifyAppleIdentityToken(identityToken);
-    const normalizedEmail = String(tokenInfo.email).trim().toLowerCase();
+    const appleUserId = `apple:${tokenInfo.sub}`;
+    const normalizedEmail =
+      tokenInfo.email?.trim().toLowerCase() ?? `apple-${tokenInfo.sub}@appleid.pulseboard.local`;
 
     await ensureIndexes();
     const { users } = await getCollections();
-    const existing = await users.findOne({ email: normalizedEmail }, { projection: { _id: 0 } });
+    const existing = await users.findOne(
+      { $or: [{ id: appleUserId }, { email: normalizedEmail }] },
+      { projection: { _id: 0 } }
+    );
     if (existing) {
       return res.status(200).json({ token: createToken(existing.id), user: publicUser(existing) });
     }
 
     const now = new Date().toISOString();
     const user = {
-      id: crypto.randomUUID(),
-      name: typeof fullName === "string" ? fullName : "",
+      id: appleUserId,
+      name: typeof fullName === "string" && fullName.trim() ? fullName.trim() : "Apple User",
       email: normalizedEmail,
       passwordHash: "",
       dateOfBirth: "",
