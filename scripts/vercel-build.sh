@@ -15,10 +15,4 @@ cp -r dist/. backend/public/
 echo "Building Next.js (API + web)..."
 npx next build backend
 
-echo "Preparing Vercel output..."
-rm -rf .next public next.config.js
-cp -r backend/.next .next
-cp -r backend/public public
-cp backend/next.config.js next.config.js
-
-echo "Vercel build complete."
+echo "Vercel build complete (output: backend/.next)."

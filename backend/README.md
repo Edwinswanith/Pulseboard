@@ -33,17 +33,20 @@ From the repo root:
 
 ```bash
 npm run vercel-build
+npx next start backend -p 4000
 ```
 
-This exports the Expo web app into `backend/public`, builds Next.js API routes, and stages output for Vercel.
+This exports the Expo web app into `backend/public`, then builds Next.js.
 
-Vercel project settings:
+**Important:** set Vercel **Root Directory** to `backend` (not `./`).
 
 | Setting | Value |
 |---|---|
-| Root Directory | `./` |
-| Build Command | `npm run vercel-build` |
+| Root Directory | `backend` |
+| Build Command | `cd .. && npm run vercel-build` |
 | Output Directory | default (leave empty) |
-| Install Command | `HUSKY=0 npm ci` |
+| Install Command | `cd .. && HUSKY=0 npm ci` |
+
+(`vercel.json` at the repo root applies these commands automatically.)
 
 Set `MONGODB_URI`, `MONGODB_DB`, and `AUTH_SECRET` in the Vercel dashboard. Native iOS/Android builds still need `EXPO_PUBLIC_API_URL` pointing at the deployed Vercel URL.

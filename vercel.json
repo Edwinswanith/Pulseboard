@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run vercel-build",
-  "installCommand": "HUSKY=0 npm ci"
+  "installCommand": "cd .. && HUSKY=0 npm ci",
+  "buildCommand": "cd .. && npm run vercel-build"
 }
