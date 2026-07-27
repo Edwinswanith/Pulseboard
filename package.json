@@ -10,7 +10,7 @@
     "build:apk": "cd android && ./gradlew assembleRelease",
     "ios": "expo run:ios",
     "backend": "next dev backend -p 3001",
-    "vercel-build": "next build backend",
+    "vercel-build": "bash scripts/vercel-build.sh",
     "docker:up": "docker compose up --build",
     "docker:backend": "docker build --target backend -t pulseboard-api .",
     "docker:frontend": "docker build --target frontend -t pulseboard-web .",

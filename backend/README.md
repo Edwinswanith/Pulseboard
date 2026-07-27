@@ -23,5 +23,27 @@ The API routes live in `backend/pages/api` and match the MVP contract:
 
 - `MONGODB_URI`
 - `MONGODB_DB`
+- `AUTH_SECRET`
 
 Local development values live in `backend/.env.local`, which is ignored by git.
+
+## Vercel (web + API on one URL)
+
+From the repo root:
+
+```bash
+npm run vercel-build
+```
+
+This exports the Expo web app into `backend/public`, builds Next.js API routes, and stages output for Vercel.
+
+Vercel project settings:
+
+| Setting | Value |
+|---|---|
+| Root Directory | `./` |
+| Build Command | `npm run vercel-build` |
+| Output Directory | default (leave empty) |
+| Install Command | `HUSKY=0 npm ci` |
+
+Set `MONGODB_URI`, `MONGODB_DB`, and `AUTH_SECRET` in the Vercel dashboard. Native iOS/Android builds still need `EXPO_PUBLIC_API_URL` pointing at the deployed Vercel URL.

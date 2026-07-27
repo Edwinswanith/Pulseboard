@@ -4,7 +4,6 @@ import { DayReport, DaySummary, UserProfile } from "./types";
 
 const REQUEST_TIMEOUT_MS = 15000;
 const LOCAL_BACKEND_URL = "http://127.0.0.1:3001";
-const PRODUCTION_BACKEND_URL = "https://pulseboard-api-895210689446.asia-south1.run.app";
 
 function isLocalExpoWebHost(hostname: string) {
   return hostname === "localhost" || hostname === "127.0.0.1";
@@ -27,10 +26,17 @@ function resolveApiUrl(): string {
     if (isLocalExpoWebHost(window.location.hostname)) {
       return LOCAL_BACKEND_URL;
     }
+
+    if (!__DEV__) {
+      return window.location.origin.replace(/\/$/, "");
+    }
   }
 
   if (!__DEV__) {
-    return (configuredUrl || PRODUCTION_BACKEND_URL).replace(/\/$/, "");
+    if (!configuredUrl) {
+      throw new Error("EXPO_PUBLIC_API_URL must be set for native production builds.");
+    }
+    return configuredUrl.replace(/\/$/, "");
   }
 
   return (configuredUrl ?? nativeDevServerUrl ?? LOCAL_BACKEND_URL).replace(/\/$/, "");

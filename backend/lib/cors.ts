@@ -28,8 +28,36 @@ function isDevTunnelOrigin(origin: string) {
   }
 }
 
+function getConfiguredOrigins() {
+  const origins = process.env.ALLOWED_ORIGINS?.split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+
+  return origins ?? [];
+}
+
+function getDeploymentOrigins() {
+  const origins: string[] = [];
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+
+  if (vercelUrl) {
+    origins.push(`https://${vercelUrl}`);
+  }
+  if (siteUrl) {
+    origins.push(siteUrl.startsWith("http") ? siteUrl : `https://${siteUrl}`);
+  }
+
+  return origins;
+}
+
 function isAllowedOrigin(origin: string) {
   if (allowedOrigins.has(origin)) return true;
+
+  for (const allowed of [...getDeploymentOrigins(), ...getConfiguredOrigins()]) {
+    if (origin === allowed) return true;
+  }
+
   if (process.env.NODE_ENV === "production") return false;
   return isLocalExpoDevOrigin(origin) || isDevTunnelOrigin(origin);
 }
@@ -40,7 +68,7 @@ export function applyCors(req: NextApiRequest, res: NextApiResponse) {
     res.setHeader("Access-Control-Allow-Origin", origin);
   }
   res.setHeader("Vary", "Origin");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Platform");
   res.setHeader("Access-Control-Max-Age", "86400");
 

@@ -20,9 +20,15 @@ web-build/
 /android/
 /ios/
 
-# Next.js
+# Next.js (generated at repo root during vercel-build only)
 .next/
 out/
+/public/
+/next.config.js
+
+# Generated web export copied into Next.js for Vercel deploy
+backend/public/*
+!backend/public/.gitkeep
 
 # Build artifacts
 build/
